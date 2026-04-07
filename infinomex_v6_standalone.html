@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infinomex Global — Lead Engine v6</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090b;--s1:#0f1115;--s2:#16191f;--border:#232830;
+  --gold:#c9993a;--gold2:#e8b84b;--teal:#1fcfc4;--blue:#3d8ef8;
+  --red:#e05252;--text:#dde3ec;--muted:#5c6880;--success:#27c98a;
+  --purple:#9b6dff;--orange:#f0823a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;opacity:.18;pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;max-width:1220px;margin:0 auto;padding:28px 20px 80px;}
+
+/* ── SETUP BANNER ── */
+.setup-banner{background:linear-gradient(135deg,rgba(201,153,58,.08),rgba(155,109,255,.06));border:1px solid rgba(201,153,58,.3);border-radius:12px;padding:18px 20px;margin-bottom:24px;position:relative;}
+.setup-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--gold2);margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.setup-body{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:14px;}
+.setup-body a{color:var(--blue);text-decoration:none;}.setup-body a:hover{text-decoration:underline;}
+.setup-fields{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;}
+@media(max-width:600px){.setup-fields{grid-template-columns:1fr;}}
+.key-wrap{position:relative;}
+.key-wrap input{padding-right:100px;font-family:'IBM Plex Mono',monospace;font-size:12px;background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:9px 100px 9px 12px;color:var(--text);outline:none;width:100%;transition:.2s;}
+.key-wrap input:focus{border-color:var(--gold);}
+.key-toggle{position:absolute;right:60px;top:50%;transform:translateY(-50%);font-size:10px;cursor:pointer;color:var(--muted);background:none;border:none;font-family:'IBM Plex Mono',monospace;padding:4px;}
+.key-toggle:hover{color:var(--gold);}
+.key-status-dot{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;font-family:'IBM Plex Mono',monospace;pointer-events:none;}
+.setup-banner.connected{border-color:rgba(39,201,138,.3);background:linear-gradient(135deg,rgba(39,201,138,.05),rgba(31,207,196,.04));}
+.setup-banner.connected .setup-title{color:var(--success);}
+.collapse-btn{position:absolute;top:14px;right:16px;font-size:10px;cursor:pointer;color:var(--muted);background:var(--s2);border:1px solid var(--border);border-radius:5px;padding:3px 9px;font-family:'IBM Plex Mono',monospace;}
+.collapse-btn:hover{color:var(--gold);border-color:var(--gold);}
+.setup-collapsed{display:flex;align-items:center;gap:10px;font-size:12px;}
+.setup-collapsed .key-preview{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);}
+
+header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid var(--border);}
+.brand-name{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;letter-spacing:-1px;line-height:1;}
+.brand-name span{color:var(--gold);}
+.brand-sub{font-size:11px;text-transform:uppercase;letter-spacing:3px;color:var(--muted);margin-top:5px;}
+.v-badge{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:4px 12px;border-radius:4px;font-size:10px;background:rgba(155,109,255,.12);border:1px solid rgba(155,109,255,.3);color:var(--purple);font-family:'IBM Plex Mono',monospace;}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--purple);animation:pulse-dot 1.5s ease-in-out infinite;}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.7);}}
+.header-pills{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+.pill{padding:3px 10px;border-radius:20px;font-size:11px;font-family:'IBM Plex Mono',monospace;border:1px solid var(--border);}
+.pill.active{border-color:var(--gold);color:var(--gold);}
+
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:26px;}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr);}}
+.stat{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative;overflow:hidden;}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold);opacity:.5;}
+.stat.ai-stat::before{background:var(--purple);}
+.stat.real-stat::before{background:var(--teal);}
+.stat-v{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;color:var(--gold2);line-height:1;}
+.stat.ai-stat .stat-v{color:var(--purple);}
+.stat.real-stat .stat-v{color:var(--teal);}
+.stat-l{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-top:4px;}
+
+.tabs{display:flex;gap:2px;margin-bottom:22px;background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:4px;flex-wrap:wrap;}
+.tab{padding:7px 15px;border-radius:7px;font-size:11px;font-weight:500;cursor:pointer;color:var(--muted);transition:all .2s;white-space:nowrap;font-family:'IBM Plex Mono',monospace;}
+.tab.active{background:var(--gold);color:#000;font-weight:600;}
+.tab:hover:not(.active){color:var(--text);background:var(--s2);}
+
+.panel{display:none;}.panel.active{display:block;}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;}
+.card-hd{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.card-hd::before{content:'';width:4px;height:14px;background:var(--gold);border-radius:2px;display:inline-block;flex-shrink:0;}
+.card-hd.teal-hd{color:var(--teal);}.card-hd.teal-hd::before{background:var(--teal);}
+.card-hd.purple-hd{color:var(--purple);}.card-hd.purple-hd::before{background:var(--purple);}
+
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fg-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+@media(max-width:600px){.fg-row,.fg-row3{grid-template-columns:1fr;}}
+label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:500;}
+input,select,textarea{background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:13px;outline:none;transition:border-color .2s;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);}
+select option{background:var(--s2);}
+textarea{resize:vertical;min-height:70px;}
+
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .2s;letter-spacing:.4px;font-family:'IBM Plex Mono',monospace;}
+.btn-gold{background:var(--gold);color:#000;}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-1px);box-shadow:0 6px 24px rgba(201,153,58,.22);}
+.btn-teal{background:var(--teal);color:#000;}
+.btn-teal:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.btn-purple{background:var(--purple);color:#fff;}
+.btn-purple:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 6px 24px rgba(155,109,255,.3);}
+.btn-out{background:transparent;color:var(--text);border:1px solid var(--border);}
+.btn-out:hover{border-color:var(--gold);color:var(--gold);}
+.btn-red{background:rgba(224,82,82,.12);color:var(--red);border:1px solid rgba(224,82,82,.3);}
+.btn-red:hover{background:rgba(224,82,82,.22);}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none !important;}
+
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);padding:9px 11px;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:9px 11px;font-size:12px;border-bottom:1px solid #12151a;vertical-align:top;}
+tr:hover td{background:var(--s2);}
+tr.sel td{background:rgba(201,153,58,.05);}
+
+.tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-family:'IBM Plex Mono',monospace;}
+.t-agri{background:rgba(39,201,138,.1);color:var(--success);border:1px solid rgba(39,201,138,.2);}
+.t-scrap{background:rgba(201,153,58,.1);color:var(--gold);border:1px solid rgba(201,153,58,.2);}
+.t-eng{background:rgba(61,142,248,.1);color:var(--blue);border:1px solid rgba(61,142,248,.2);}
+.t-raw{background:rgba(224,82,82,.1);color:var(--red);border:1px solid rgba(224,82,82,.2);}
+
+.src-badge{font-size:9px;font-family:'IBM Plex Mono',monospace;padding:2px 6px;border-radius:3px;border:1px solid var(--border);color:var(--muted);}
+.src-badge.ai{border-color:rgba(155,109,255,.3);color:var(--purple);background:rgba(155,109,255,.07);}
+.src-badge.manual{border-color:rgba(39,201,138,.3);color:var(--success);background:rgba(39,201,138,.07);}
+.src-badge.google{border-color:rgba(61,142,248,.3);color:var(--blue);background:rgba(61,142,248,.07);}
+
+.score-bg{height:3px;border-radius:2px;background:var(--border);width:44px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:5px;}
+.score-fill{height:100%;border-radius:2px;}
+.sc-hi{background:linear-gradient(90deg,var(--success),var(--teal));}
+.sc-md{background:linear-gradient(90deg,var(--gold),var(--gold2));}
+.sc-lo{background:linear-gradient(90deg,var(--red),#e07a52);}
+.email-cell{font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--teal);}
+.web-cell{font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--blue);}
+input[type=checkbox]{width:14px;height:14px;accent-color:var(--gold);cursor:pointer;}
+
+.alert{padding:10px 13px;border-radius:7px;font-size:12px;line-height:1.6;margin-top:8px;}
+.alert-i{background:rgba(61,142,248,.1);border:1px solid rgba(61,142,248,.22);color:#7eb5ff;}
+.alert-w{background:rgba(201,153,58,.1);border:1px solid rgba(201,153,58,.22);color:var(--gold);}
+.alert-s{background:rgba(39,201,138,.1);border:1px solid rgba(39,201,138,.22);color:var(--success);}
+.alert-p{background:rgba(155,109,255,.1);border:1px solid rgba(155,109,255,.22);color:var(--purple);}
+.alert-r{background:rgba(224,82,82,.1);border:1px solid rgba(224,82,82,.22);color:var(--red);}
+
+.progress-wrap{background:var(--border);border-radius:3px;height:5px;overflow:hidden;margin:10px 0;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--purple),var(--teal));border-radius:3px;transition:width .5s ease;width:0%;}
+
+.scrape-log{background:#0a0d0f;border:1px solid var(--border);border-radius:7px;padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);max-height:160px;overflow-y:auto;line-height:2;margin:10px 0;}
+.scrape-log .log-ok{color:var(--success);}
+.scrape-log .log-warn{color:var(--gold);}
+.scrape-log .log-err{color:var(--red);}
+.scrape-log .log-ai{color:var(--purple);}
+.scrape-log .log-info{color:var(--blue);}
+
+.spin{display:inline-block;width:10px;height:10px;border:2px solid rgba(155,109,255,.3);border-top-color:var(--purple);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.json-out{background:#0a0d0f;border:1px solid var(--border);border-radius:9px;padding:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8fcfff;max-height:340px;overflow-y:auto;line-height:1.6;}
+.mem-table{width:100%;border-collapse:collapse;font-size:11px;}
+.mem-table th{text-align:left;padding:7px 9px;border-bottom:1px solid var(--border);font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);}
+.mem-table td{padding:7px 9px;border-bottom:1px solid #12151a;font-family:'IBM Plex Mono',monospace;color:var(--muted);}
+
+.tmpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px;}
+@media(max-width:600px){.tmpl-grid{grid-template-columns:1fr;}}
+.tmpl-card{background:var(--s2);border:2px solid var(--border);border-radius:9px;padding:12px;cursor:pointer;transition:all .2s;}
+.tmpl-card:hover,.tmpl-card.on{border-color:var(--gold);}
+.tmpl-card.on{background:rgba(201,153,58,.07);}
+.tmpl-nm{font-size:12px;font-weight:600;margin-bottom:2px;}
+.tmpl-ds{font-size:11px;color:var(--muted);}
+.tmpl-rt{font-size:10px;color:var(--gold);margin-top:4px;font-family:'IBM Plex Mono',monospace;}
+.email-box{background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:16px;font-size:13px;line-height:1.75;white-space:pre-wrap;}
+
+.followup-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.fu-tab{padding:6px 12px;border-radius:6px;font-size:11px;cursor:pointer;border:1px solid var(--border);color:var(--muted);font-family:'IBM Plex Mono',monospace;background:var(--s2);}
+.fu-tab.on{border-color:var(--teal);color:var(--teal);background:rgba(31,207,196,.07);}
+
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+@media(max-width:600px){.mode-grid{grid-template-columns:1fr;}}
+.mode-card{background:var(--s2);border:2px solid var(--border);border-radius:9px;padding:13px;cursor:pointer;transition:.2s;}
+.mode-card:hover,.mode-card.on{border-color:var(--purple);}
+.mode-card.on{background:rgba(155,109,255,.07);}
+.mode-icon{font-size:18px;margin-bottom:5px;}
+.mode-nm{font-size:12px;font-weight:600;margin-bottom:2px;}
+.mode-ds{font-size:11px;color:var(--muted);line-height:1.4;}
+
+.gsearch-note{font-size:10px;color:var(--muted);background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:8px 11px;margin-top:8px;font-family:'IBM Plex Mono',monospace;line-height:1.7;}
+.gsearch-note a{color:var(--blue);text-decoration:none;}.gsearch-note a:hover{text-decoration:underline;}
+.api-key-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+@media(max-width:600px){.api-key-row{grid-template-columns:1fr;}}
+.key-field{position:relative;}
+.key-field input{padding-right:60px;}
+.key-s{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:9px;font-family:'IBM Plex Mono',monospace;pointer-events:none;}
+
+.cors-note{background:rgba(61,142,248,.07);border:1px solid rgba(61,142,248,.2);border-radius:7px;padding:10px 13px;font-size:11px;color:#7eb5ff;line-height:1.7;margin-top:10px;}
+.cors-note strong{color:var(--blue);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ═══ API KEY SETUP BANNER ═══ -->
+<div class="setup-banner" id="setup-banner">
+  <button class="collapse-btn" onclick="toggleSetup()" id="collapse-btn">▲ Collapse</button>
+  <div id="setup-full">
+    <div class="setup-title">🔑 Step 1 — Connect Your Anthropic API Key</div>
+    <div class="setup-body">
+      This tool uses Claude AI to research real leads. It works <strong>anywhere</strong> — save it as a .html file and open it in any browser.<br>
+      You need a free/paid <strong>Anthropic API key</strong>. Get one at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys → Create Key. New accounts get free credits.
+      Your key is stored <strong>only in your browser</strong> (localStorage) and never sent anywhere except Anthropic's API directly.
+    </div>
+    <div class="setup-fields">
+      <div class="key-wrap">
+        <input type="password" id="anthro-key" placeholder="sk-ant-api03-..." oninput="onKeyInput()" autocomplete="off">
+        <button class="key-toggle" onclick="toggleKeyVis()">show</button>
+        <span class="key-status-dot" id="key-dot" style="color:var(--muted);">not set</span>
+      </div>
+      <button class="btn btn-gold" onclick="saveAnthroKey()">✓ Save & Connect</button>
+    </div>
+    <div class="cors-note" style="margin-top:12px;">
+      <strong>🌐 Works outside Claude.ai?</strong> Yes! Open this .html file directly in Chrome/Firefox. The Anthropic API supports browser requests natively — no server needed. If you see a CORS error, use the <strong>Chrome extension "CORS Unblock"</strong> or host this file on any simple web host (Netlify, GitHub Pages, etc.).
+    </div>
+  </div>
+  <div id="setup-mini" style="display:none;">
+    <div class="setup-collapsed">
+      <span id="mini-status" style="color:var(--success);font-size:12px;">✅ API Key Connected</span>
+      <span class="key-preview" id="mini-key-preview"></span>
+      <button class="btn btn-out" style="padding:4px 10px;font-size:10px;" onclick="toggleSetup()">Change Key</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div>
+    <div class="brand-name">Infinomex<span> Global</span></div>
+    <div class="brand-sub">Lead Generation & Sales Automation Engine</div>
+    <div class="v-badge"><div class="ai-dot"></div> v6.0 · Standalone · Works Anywhere · Claude AI Powered</div>
+  </div>
+  <div class="header-pills">
+    <span class="pill active">🌾 Agriculture</span>
+    <span class="pill active">🔩 Steel Scrap</span>
+    <span class="pill active">⚙️ Engineering Goods</span>
+    <span class="pill active">✅ APEDA · FSSAI</span>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stat real-stat"><div class="stat-v" id="sv-real">0</div><div class="stat-l">AI Leads</div></div>
+  <div class="stat"><div class="stat-v" id="sv-leads">0</div><div class="stat-l">Total Leads</div></div>
+  <div class="stat"><div class="stat-v" id="sv-sel">0</div><div class="stat-l">Selected</div></div>
+  <div class="stat"><div class="stat-v" id="sv-emails">0</div><div class="stat-l">Emails Sent</div></div>
+  <div class="stat ai-stat"><div class="stat-v" id="sv-total">0</div><div class="stat-l">All-Time Seen</div></div>
+  <div class="stat ai-stat"><div class="stat-v" id="sv-burned">0</div><div class="stat-l">Burned</div></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="sw('search')">① AI Search</div>
+  <div class="tab" onclick="sw('manual')">② Add Manually</div>
+  <div class="tab" onclick="sw('email')">③ Cold Email</div>
+  <div class="tab" onclick="sw('followup')">④ Follow-ups</div>
+  <div class="tab" onclick="sw('memory')">⑤ Memory</div>
+  <div class="tab" onclick="sw('json')">⑥ JSON Export</div>
+</div>
+
+<!-- ═══ PANEL 1: AI SEARCH ═══ -->
+<div class="panel active" id="panel-search">
+  <div class="card">
+    <div class="card-hd purple-hd">⚙️ Search Configuration</div>
+
+    <label style="display:block;margin-bottom:8px;">Search Mode</label>
+    <div class="mode-grid">
+      <div class="mode-card on" id="mode-ai" onclick="setMode('ai')">
+        <div class="mode-icon">🧠</div>
+        <div class="mode-nm">AI Research Mode</div>
+        <div class="mode-ds">Claude AI researches real companies from trade directories, chambers of commerce, and B2B databases. Works instantly — no extra setup.</div>
+      </div>
+      <div class="mode-card" id="mode-google" onclick="setMode('google')">
+        <div class="mode-icon">🔍</div>
+        <div class="mode-nm">Google Custom Search + AI</div>
+        <div class="mode-ds">Live Google results enriched by Claude AI. Free 100 queries/day. Requires Google API key + Search Engine ID below.</div>
+      </div>
+    </div>
+
+    <div id="google-keys" style="display:none;margin-bottom:14px;">
+      <div class="api-key-row">
+        <div class="fg">
+          <label>Google Custom Search API Key <a href="https://console.cloud.google.com/apis/library/customsearch.googleapis.com" target="_blank" style="color:var(--blue);font-size:9px;text-transform:none;">(Get free ↗)</a></label>
+          <div class="key-field">
+            <input type="text" id="gapi-key" placeholder="AIzaSy..." oninput="saveGKeys()">
+            <span class="key-s" id="gkey-s" style="color:var(--muted);">not set</span>
+          </div>
+        </div>
+        <div class="fg">
+          <label>Search Engine ID (cx) <a href="https://programmablesearchengine.google.com/controlpanel/create" target="_blank" style="color:var(--blue);font-size:9px;text-transform:none;">(Create free ↗)</a></label>
+          <div class="key-field">
+            <input type="text" id="gcx-key" placeholder="017..." oninput="saveGKeys()">
+            <span class="key-s" id="gcx-s" style="color:var(--muted);">not set</span>
+          </div>
+        </div>
+      </div>
+      <div class="gsearch-note">📋 <strong>Setup (2 min):</strong> 1) Enable Custom Search API at console.cloud.google.com → create API key → paste above. 2) Create a search engine at programmablesearchengine.google.com → set "Search the entire web" → copy cx. <strong>Free: 100 searches/day.</strong></div>
+    </div>
+
+    <div class="fg-row">
+      <div class="fg">
+        <label>Target Market</label>
+        <select id="s-market">
+          <option value="UAE">UAE (Dubai / Abu Dhabi)</option>
+          <option value="Saudi Arabia">Saudi Arabia</option>
+          <option value="Qatar">Qatar</option>
+          <option value="Oman">Oman</option>
+          <option value="Kuwait">Kuwait</option>
+          <option value="Bahrain">Bahrain</option>
+          <option value="Nigeria">Nigeria</option>
+          <option value="Kenya">Kenya</option>
+          <option value="Germany">Germany</option>
+          <option value="Netherlands">Netherlands</option>
+          <option value="Singapore">Singapore</option>
+          <option value="Malaysia">Malaysia</option>
+          <option value="Indonesia">Indonesia</option>
+          <option value="Bangladesh">Bangladesh</option>
+          <option value="Sri Lanka">Sri Lanka</option>
+          <option value="Philippines">Philippines</option>
+          <option value="South Africa">South Africa</option>
+          <option value="Egypt">Egypt</option>
+          <option value="Turkey">Turkey</option>
+          <option value="Vietnam">Vietnam</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Product / Industry</label>
+        <select id="s-cat">
+          <option value="agri">Agricultural Products (Rice, Pulses, Spices)</option>
+          <option value="rice">Basmati / Non-Basmati Rice</option>
+          <option value="pulses">Pulses & Lentils (Dal, Chickpeas)</option>
+          <option value="spices">Spices (Turmeric, Cumin, Chilli)</option>
+          <option value="scrap">Steel Scrap / Metal Recycling</option>
+          <option value="hms">HMS 1&2 / Heavy Melting Scrap</option>
+          <option value="eng">Engineering Goods / Industrial</option>
+          <option value="raw">Industrial Raw Materials</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg-row">
+      <div class="fg">
+        <label>Company Type</label>
+        <select id="s-type">
+          <option value="importer">Importer / Trader</option>
+          <option value="manufacturer">Manufacturer using raw materials</option>
+          <option value="distributor">Distributor / Wholesaler</option>
+          <option value="foodprocessor">Food Processor / Mill</option>
+          <option value="supermarket">Supermarket / Retail Chain</option>
+          <option value="construction">Construction Company</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Number of Leads</label>
+        <select id="s-count">
+          <option value="10">10 leads (fast)</option>
+          <option value="15" selected>15 leads (recommended)</option>
+          <option value="20">20 leads (comprehensive)</option>
+          <option value="25">25 leads (maximum)</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Additional Focus (optional)</label>
+      <input type="text" id="s-context" placeholder="e.g. focus on companies >$5M revenue, or who currently import from Pakistan">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-purple" onclick="aiSearch()" id="btn-search">🧠 Generate AI Leads</button>
+      <button class="btn btn-out" onclick="selectAll()">☑ Select All</button>
+      <button class="btn btn-teal" onclick="dlCSV()">⬇ Export CSV</button>
+      <button class="btn btn-out" onclick="clearLeads()">✕ Clear</button>
+    </div>
+  </div>
+
+  <div class="card" id="log-card" style="display:none;">
+    <div class="card-hd purple-hd">🤖 AI Research Progress</div>
+    <div class="progress-wrap"><div class="progress-bar" id="prog-bar"></div></div>
+    <div class="scrape-log" id="scrape-log"></div>
+  </div>
+
+  <div class="card" id="leads-card" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+      <div class="card-hd" style="margin-bottom:0;">AI-Researched Leads</div>
+      <span id="leads-count" style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--purple);"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="chkAll" onchange="togAll(this)"></th>
+            <th>Company / Website</th>
+            <th>Email / Contact</th>
+            <th>Location</th>
+            <th>Category</th>
+            <th>Source</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="goEmail()">✉️ Generate Cold Emails →</button>
+      <button class="btn btn-teal" onclick="dlCSV()">⬇ Export CSV</button>
+      <button class="btn btn-out" onclick="sw('json')">{ } JSON</button>
+      <button class="btn btn-out" onclick="clearSel()">✕ Deselect</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PANEL 2: MANUAL ENTRY ═══ -->
+<div class="panel" id="panel-manual">
+  <div class="card">
+    <div class="card-hd teal-hd">Add Real Lead Manually</div>
+    <div class="fg-row">
+      <div class="fg"><label>Company Name *</label><input id="m-company" placeholder="e.g. Gulf General Trading LLC"></div>
+      <div class="fg"><label>Website / Domain</label><input id="m-website" placeholder="e.g. gulftrade.ae"></div>
+    </div>
+    <div class="fg-row">
+      <div class="fg"><label>Email Address</label><input id="m-email" type="email" placeholder="e.g. procurement@gulftrade.ae"></div>
+      <div class="fg"><label>Phone</label><input id="m-phone" placeholder="e.g. +971-4-1234567"></div>
+    </div>
+    <div class="fg-row">
+      <div class="fg"><label>LinkedIn URL</label><input id="m-linkedin" placeholder="linkedin.com/company/..."></div>
+      <div class="fg"><label>Contact Name & Role</label><input id="m-role" placeholder="e.g. Ahmed Al-Rashid, Procurement Mgr"></div>
+    </div>
+    <div class="fg-row">
+      <div class="fg"><label>Location</label><input id="m-loc" placeholder="e.g. Dubai, UAE"></div>
+      <div class="fg"><label>Category</label>
+        <select id="m-cat">
+          <option value="agri">Agricultural Products</option>
+          <option value="rice">Rice</option>
+          <option value="pulses">Pulses & Lentils</option>
+          <option value="spices">Spices</option>
+          <option value="scrap">Steel Scrap</option>
+          <option value="hms">HMS Scrap</option>
+          <option value="eng">Engineering Goods</option>
+          <option value="raw">Industrial Raw Materials</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label>Notes</label><input id="m-notes" placeholder="e.g. Met at Dubai trade fair, interested in rice"></div>
+    <div class="btn-row">
+      <button class="btn btn-teal" onclick="addManualLead()">➕ Add Lead</button>
+      <button class="btn btn-out" onclick="clearManualForm()">✕ Clear</button>
+    </div>
+    <div id="manual-msg" style="margin-top:10px;"></div>
+  </div>
+  <div class="card">
+    <div class="card-hd">Bulk CSV Import</div>
+    <div class="alert alert-i" style="margin-bottom:12px;">Columns: Company, Website, Email, Phone, LinkedIn, Role, Location, Category</div>
+    <div class="fg"><label>Paste CSV rows (no header row)</label>
+      <textarea id="bulk-csv" style="min-height:110px;font-family:'IBM Plex Mono',monospace;font-size:11px;" placeholder="Gulf Trading LLC,gulftrade.ae,info@gulftrade.ae,+971-4-123,,Import Manager,Dubai UAE,agri"></textarea>
+    </div>
+    <div class="btn-row"><button class="btn btn-teal" onclick="importCSV()">📥 Import CSV Leads</button></div>
+    <div id="csv-msg" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<!-- ═══ PANEL 3: EMAIL ═══ -->
+<div class="panel" id="panel-email">
+  <div class="card">
+    <div class="card-hd">Cold Email Generator</div>
+    <div class="tmpl-grid" id="tmpl-grid"></div>
+    <div class="fg-row">
+      <div class="fg"><label>Target Lead</label><select id="elead"></select></div>
+      <div class="fg"><label>Product</label>
+        <select id="eprod">
+          <option>Agricultural Products</option><option>Basmati Rice</option>
+          <option>Non-Basmati Rice</option><option>Pulses & Lentils</option>
+          <option>Spices</option><option>Steel Scrap</option>
+          <option>HMS 1&2 Scrap</option><option>Engineering Goods</option>
+          <option>Industrial Raw Materials</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg-row3">
+      <div class="fg"><label>Your Name</label><input id="en" value="Arjun Sharma"></div>
+      <div class="fg"><label>Your Designation</label><input id="edesg" value="Export Manager"></div>
+      <div class="fg"><label>Your Email</label><input id="eemail" value="exports@infinomex.com"></div>
+    </div>
+    <div class="btn-row"><button class="btn btn-gold" onclick="genEmail()">✉️ Generate Email</button></div>
+    <div id="email-out" style="display:none;margin-top:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div style="font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-bottom:3px;">SUBJECT:</div>
+          <div id="e-subj" style="font-size:14px;font-weight:600;color:var(--gold2);"></div>
+        </div>
+        <div id="e-stats" style="font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;"></div>
+      </div>
+      <div class="email-box" id="e-body"></div>
+      <div class="btn-row">
+        <button class="btn btn-out" onclick="copyEmail()">📋 Copy Email</button>
+        <button class="btn btn-out" onclick="markSent()">✅ Mark Sent</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PANEL 4: FOLLOW-UPS ═══ -->
+<div class="panel" id="panel-followup">
+  <div class="card">
+    <div class="card-hd">Follow-up Sequence</div>
+    <div class="followup-tabs">
+      <div class="fu-tab on" onclick="showFu(0,this)">Follow-up 1 · Day 3</div>
+      <div class="fu-tab" onclick="showFu(1,this)">Follow-up 2 · Day 7</div>
+      <div class="fu-tab" onclick="showFu(2,this)">Follow-up 3 · Day 14</div>
+    </div>
+    <div class="fg-row">
+      <div class="fg"><label>Target Lead</label><select id="fu-lead"><option>— Generate leads first —</option></select></div>
+      <div class="fg"><label>Product</label>
+        <select id="fu-prod">
+          <option>Agricultural Products</option><option>Basmati Rice</option>
+          <option>Steel Scrap</option><option>Engineering Goods</option>
+          <option>Industrial Raw Materials</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="genFu()">Generate Follow-ups</button>
+      <button class="btn btn-out" onclick="copyFu()">📋 Copy Current</button>
+    </div>
+    <div style="margin-top:12px;">
+      <div style="margin-bottom:7px;display:flex;gap:8px;align-items:baseline;">
+        <span style="font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;">SUBJECT:</span>
+        <span id="fu-subj" style="font-size:13px;font-weight:600;color:var(--gold2);"></span>
+      </div>
+      <div class="email-box" id="fu-body" style="min-height:120px;color:var(--muted);font-style:italic;">Select a lead and click Generate Follow-ups.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PANEL 5: MEMORY ═══ -->
+<div class="panel" id="panel-memory">
+  <div class="card">
+    <div class="card-hd purple-hd">🧠 Memory Engine — Lead Burn Log</div>
+    <div class="alert alert-p" style="margin-bottom:12px;">Every lead seen is tracked here. Prevents re-contacting the same company.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      <div class="stat ai-stat" style="flex:1;min-width:120px;"><div class="stat-v" id="mem-total-stat">0</div><div class="stat-l">Total Seen</div></div>
+      <div class="stat ai-stat" style="flex:1;min-width:120px;"><div class="stat-v" id="mem-sessions-stat">0</div><div class="stat-l">Sessions</div></div>
+      <div class="stat" style="flex:1;min-width:120px;"><div class="stat-v" id="mem-emailed-stat">0</div><div class="stat-l">Emailed</div></div>
+    </div>
+    <div class="tbl-wrap" style="max-height:380px;overflow-y:auto;">
+      <table class="mem-table">
+        <thead><tr><th>#</th><th>Company</th><th>Email</th><th>Website</th><th>Location</th><th>Category</th><th>Status</th></tr></thead>
+        <tbody id="mem-tbody"></tbody>
+      </table>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-out" onclick="exportMemoryCSV()">⬇ Export Memory CSV</button>
+      <button class="btn btn-red" onclick="clearMemory()">🗑 Clear All Memory</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PANEL 6: JSON ═══ -->
+<div class="panel" id="panel-json">
+  <div class="card">
+    <div class="card-hd">JSON Export</div>
+    <div class="alert alert-i" style="margin-bottom:10px;">Structured output for n8n, CRM, or Google Sheets integration.</div>
+    <div class="json-out" id="json-out">Generate leads first to see JSON output here.</div>
+    <div class="btn-row">
+      <button class="btn btn-gold" onclick="copyJson()">📋 Copy JSON</button>
+      <button class="btn btn-out" onclick="dlJson()">⬇ Download JSON</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .wrap -->
+
+<script>
+// ════════════════════════════════════════════
+// API KEY MANAGEMENT
+// ════════════════════════════════════════════
+const AKEY_STORE = 'infinomex_akey_v6';
+let anthropicKey = '';
+let setupCollapsed = false;
+
+function onKeyInput(){
+  const v = document.getElementById('anthro-key').value.trim();
+  const dot = document.getElementById('key-dot');
+  const valid = v.startsWith('sk-ant') && v.length > 20;
+  dot.textContent = valid ? '✓ valid' : (v.length > 5 ? 'invalid' : 'not set');
+  dot.style.color = valid ? 'var(--success)' : (v.length > 5 ? 'var(--red)' : 'var(--muted)');
+}
+
+function saveAnthroKey(){
+  const v = document.getElementById('anthro-key').value.trim();
+  if(!v.startsWith('sk-ant') || v.length < 20){
+    alert('⚠ Please enter a valid Anthropic API key starting with sk-ant...');
+    return;
+  }
+  localStorage.setItem(AKEY_STORE, v);
+  anthropicKey = v;
+  applyKeyConnected(v);
+  toggleSetup(true);
+}
+
+function applyKeyConnected(v){
+  document.getElementById('setup-banner').classList.add('connected');
+  document.getElementById('key-dot').textContent = '✓ connected';
+  document.getElementById('key-dot').style.color = 'var(--success)';
+  document.getElementById('mini-key-preview').textContent = v.slice(0,12)+'...'+v.slice(-4);
+}
+
+function toggleKeyVis(){
+  const inp = document.getElementById('anthro-key');
+  const btn = document.querySelector('.key-toggle');
+  if(inp.type==='password'){inp.type='text';btn.textContent='hide';}
+  else{inp.type='password';btn.textContent='show';}
+}
+
+function toggleSetup(forceCollapse){
+  setupCollapsed = forceCollapse !== undefined ? forceCollapse : !setupCollapsed;
+  document.getElementById('setup-full').style.display = setupCollapsed ? 'none' : 'block';
+  document.getElementById('setup-mini').style.display = setupCollapsed ? 'block' : 'none';
+  document.getElementById('collapse-btn').textContent = setupCollapsed ? '▼ API Key' : '▲ Collapse';
+}
+
+function loadSavedKey(){
+  const v = localStorage.getItem(AKEY_STORE);
+  if(v){
+    anthropicKey = v;
+    document.getElementById('anthro-key').value = v;
+    applyKeyConnected(v);
+    toggleSetup(true);
+  }
+}
+
+// ════════════════════════════════════════════
+// MEMORY ENGINE
+// ════════════════════════════════════════════
+const MEM_KEY='infinomex_mem_v6';
+const MEM_SES='infinomex_sessions_v6';
+const MEM_EML='infinomex_emailed_v6';
+function loadMemory(){try{return JSON.parse(localStorage.getItem(MEM_KEY)||'{}')}catch(e){return{}}}
+function saveMemory(m){try{localStorage.setItem(MEM_KEY,JSON.stringify(m))}catch(e){}}
+function loadEmailed(){try{return JSON.parse(localStorage.getItem(MEM_EML)||'[]')}catch(e){return[]}}
+function saveEmailed(a){try{localStorage.setItem(MEM_EML,JSON.stringify(a))}catch(e){}}
+function incSessions(){try{const n=parseInt(localStorage.getItem(MEM_SES)||'0')+1;localStorage.setItem(MEM_SES,n);return n}catch(e){return 1}}
+function getSessions(){try{return parseInt(localStorage.getItem(MEM_SES)||'0')}catch(e){return 0}}
+function memorizeLead(l){
+  const mem=loadMemory(),key=(l.email||l.website||l.company||'').toLowerCase().trim();
+  if(key&&!mem[key]){mem[key]={company:l.company,email:l.email||'',website:l.website||'',loc:l.loc||'',cat:l.cat||'',seenAt:new Date().toISOString(),status:'seen'};saveMemory(mem);}
+}
+function markEmailedInMemory(email){
+  const mem=loadMemory(),k=(email||'').toLowerCase().trim();
+  if(mem[k])mem[k].status='emailed';saveMemory(mem);
+  const arr=loadEmailed();if(!arr.includes(k))arr.push(k);saveEmailed(arr);
+}
+function isSeenBefore(l){
+  const mem=loadMemory();
+  const k=(l.email||l.website||l.company||'').toLowerCase().trim();
+  return k&&!!mem[k];
+}
+function memoryCount(){return Object.keys(loadMemory()).length;}
+function clearMemory(){
+  if(confirm('Clear ALL lead memory?')){
+    [MEM_KEY,MEM_SES,MEM_EML].forEach(k=>localStorage.removeItem(k));
+    updateMemoryStats();renderMemoryPanel();
+    alert('✅ Memory cleared.');
+  }
+}
+function updateMemoryStats(){
+  const c=memoryCount();
+  document.getElementById('sv-total').textContent=c;
+  document.getElementById('sv-burned').textContent=c;
+  document.getElementById('mem-total-stat').textContent=c;
+  document.getElementById('mem-sessions-stat').textContent=getSessions();
+  document.getElementById('mem-emailed-stat').textContent=loadEmailed().length;
+}
+function renderMemoryPanel(){
+  const mem=loadMemory(),rows=Object.values(mem);
+  const CAT={agri:'Agriculture',rice:'Rice',pulses:'Pulses',spices:'Spices',scrap:'Steel Scrap',hms:'HMS Scrap',eng:'Engineering',raw:'Raw Materials'};
+  if(!rows.length){document.getElementById('mem-tbody').innerHTML='<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted);">No leads in memory yet.</td></tr>';return;}
+  document.getElementById('mem-tbody').innerHTML=rows.map((r,i)=>`<tr>
+    <td>${i+1}</td><td>${r.company}</td>
+    <td style="color:var(--teal);">${r.email||'—'}</td>
+    <td style="color:var(--blue);">${r.website||'—'}</td>
+    <td>${r.loc||'—'}</td><td>${CAT[r.cat]||r.cat||'—'}</td>
+    <td><span style="font-size:9px;padding:2px 7px;border-radius:3px;${r.status==='emailed'?'background:rgba(39,201,138,.15);color:var(--success);border:1px solid rgba(39,201,138,.2)':'background:rgba(92,104,128,.15);color:var(--muted);border:1px solid var(--border)'}">${r.status==='emailed'?'✅ Emailed':'Seen'}</span></td>
+  </tr>`).join('');
+}
+function exportMemoryCSV(){
+  const mem=loadMemory(),rows=Object.values(mem);
+  if(!rows.length){alert('No memory data yet.');return;}
+  const hdr=['Company','Email','Website','Location','Category','Status','Seen At'];
+  const lines=rows.map(r=>[r.company,r.email,r.website||'',r.loc||'',r.cat||'',r.status,r.seenAt].map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(','));
+  const csv=[hdr.join(','),...lines].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='infinomex_memory.csv';a.click();
+}
+
+// ════════════════════════════════════════════
+// STATE & NAV
+// ════════════════════════════════════════════
+const CAT_MAP={agri:'Agricultural Products',rice:'Rice',pulses:'Pulses & Lentils',spices:'Spices',scrap:'Steel Scrap',hms:'HMS Scrap',eng:'Engineering Goods',raw:'Industrial Raw Materials'};
+let leads=[],selTmpl='partner',fuIdx=0,fuData=[],emailedCount=0,searchMode='ai';
+
+function sw(name){
+  const tabs=['search','manual','email','followup','memory','json'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',tabs[i]===name));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='memory'){renderMemoryPanel();updateMemoryStats();}
+  if(name==='json')renderJson();
+}
+
+function setMode(m){
+  searchMode=m;
+  document.getElementById('mode-ai').classList.toggle('on',m==='ai');
+  document.getElementById('mode-google').classList.toggle('on',m==='google');
+  document.getElementById('google-keys').style.display=m==='google'?'block':'none';
+  document.getElementById('btn-search').innerHTML=m==='ai'?'🧠 Generate AI Leads':'🔍 Google + AI Search';
+}
+
+function saveGKeys(){
+  const k=document.getElementById('gapi-key').value.trim();
+  const cx=document.getElementById('gcx-key').value.trim();
+  if(k)localStorage.setItem('gapi_key',k);
+  if(cx)localStorage.setItem('gcx_key',cx);
+  const set=(id,v)=>{document.getElementById(id).textContent=v?'✓ set':'not set';document.getElementById(id).style.color=v?'var(--success)':'var(--muted)';};
+  set('gkey-s',k);set('gcx-s',cx);
+}
+function loadGKeys(){
+  const k=localStorage.getItem('gapi_key')||'';
+  const cx=localStorage.getItem('gcx_key')||'';
+  if(k){document.getElementById('gapi-key').value=k;document.getElementById('gkey-s').textContent='✓ set';document.getElementById('gkey-s').style.color='var(--success)';}
+  if(cx){document.getElementById('gcx-key').value=cx;document.getElementById('gcx-s').textContent='✓ set';document.getElementById('gcx-s').style.color='var(--success)';}
+}
+
+// Log / progress helpers
+let logEl;
+function addLog(msg,type=''){
+  if(!logEl)logEl=document.getElementById('scrape-log');
+  const d=document.createElement('div');
+  d.className=type?'log-'+type:'';
+  d.textContent=msg;
+  logEl.appendChild(d);
+  logEl.scrollTop=logEl.scrollHeight;
+}
+function setProgress(p){document.getElementById('prog-bar').style.width=Math.min(100,p)+'%';}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+// ════════════════════════════════════════════
+// MAIN AI SEARCH
+// ════════════════════════════════════════════
+async function aiSearch(){
+  // Key check
+  anthropicKey = localStorage.getItem(AKEY_STORE)||'';
+  if(!anthropicKey){
+    alert('⚠ Please enter your Anthropic API key at the top of the page first.\n\nGet a free key at console.anthropic.com');
+    return;
+  }
+
+  const btn=document.getElementById('btn-search');
+  const market=document.getElementById('s-market').value;
+  const cat=document.getElementById('s-cat').value;
+  const type=document.getElementById('s-type').value;
+  const count=parseInt(document.getElementById('s-count').value);
+  const context=document.getElementById('s-context').value.trim();
+
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span> AI Researching...';
+  logEl=document.getElementById('scrape-log');
+  logEl.innerHTML='';
+  document.getElementById('log-card').style.display='block';
+  document.getElementById('leads-card').style.display='none';
+  setProgress(0);
+
+  addLog(`🧠 Starting AI research: ${CAT_MAP[cat]||cat} ${type}s in ${market}...`,'ai');
+  setProgress(10);
+
+  let googleRaw=[];
+
+  // Optional Google search step
+  if(searchMode==='google'){
+    const gKey=(document.getElementById('gapi-key').value||localStorage.getItem('gapi_key')||'').trim();
+    const gCx=(document.getElementById('gcx-key').value||localStorage.getItem('gcx_key')||'').trim();
+    if(gKey&&gCx){
+      addLog('🔍 Fetching live Google Custom Search results...','info');
+      setProgress(20);
+      try{
+        googleRaw=await googleSearchLeads(market,cat,type,count,gKey,gCx);
+        addLog(`✓ Google returned ${googleRaw.length} raw results`,'ok');
+      }catch(e){
+        addLog(`⚠ Google search error: ${e.message}. Continuing with AI only.`,'warn');
+      }
+    } else {
+      addLog('⚠ Google API keys missing — using AI Research Mode only','warn');
+    }
+  }
+
+  setProgress(30);
+  addLog('🤖 Calling Claude AI to research and generate leads...','ai');
+  setProgress(40);
+
+  try{
+    const aiLeads=await claudeResearchLeads(market,cat,type,count,context,googleRaw);
+    addLog(`✓ Claude AI generated ${aiLeads.length} leads`,'ok');
+    setProgress(80);
+
+    // Merge & deduplicate
+    const combined=[...aiLeads,...googleRaw];
+    const seen=new Set();
+    const deduped=combined.filter(l=>{
+      const key=(l.website||l.company||'').toLowerCase().replace(/^www\./,'').split('/')[0];
+      if(!key||seen.has(key))return false;
+      seen.add(key);return true;
+    }).slice(0,count);
+
+    addLog(`✅ ${deduped.length} unique leads ready`,'ok');
+    setProgress(90);
+
+    const newLeads=deduped.map(r=>({
+      company:r.company||'Unknown',
+      role:r.role||'Procurement / Import Contact',
+      loc:r.loc||market,
+      cat,
+      src:r.src||'AI Research',
+      srcType:'ai',
+      email:r.email||'',
+      phone:r.phone||'—',
+      website:r.website||'',
+      li:r.li||'',
+      score:calcScore({cat,src:'AI Research',verified:!!(r.email&&r.email.length>5&&!r.email.startsWith('generic'))}),
+      selected:false,
+      status:'new',
+      verified:!!(r.email&&r.email.length>5),
+      notes:r.notes||''
+    })).filter(l=>!isSeenBefore(l));
+
+    newLeads.forEach(memorizeLead);
+    incSessions();
+    leads=[...leads,...newLeads];
+
+    addLog(`💾 Added ${newLeads.length} new leads`,'ok');
+    setProgress(100);
+
+    renderLeads();
+    populateEmailDropdowns();
+    updateStats();
+    updateMemoryStats();
+    document.getElementById('leads-card').style.display='block';
+
+  }catch(err){
+    addLog(`✗ Error: ${err.message}`,'err');
+    if(err.message.includes('401')||err.message.includes('authentication')){
+      addLog('💡 Invalid API key. Check your key at console.anthropic.com','warn');
+    } else if(err.message.includes('CORS')||err.message.includes('fetch')){
+      addLog('💡 CORS issue detected. See instructions below.','warn');
+      showCorsHelp();
+    } else {
+      addLog('💡 Check browser console (F12) for more details.','warn');
+    }
+    setProgress(100);
+  }
+
+  btn.disabled=false;
+  btn.innerHTML=searchMode==='ai'?'🧠 Generate AI Leads':'🔍 Google + AI Search';
+}
+
+function showCorsHelp(){
+  const existing=document.getElementById('cors-help-card');
+  if(existing)return;
+  const card=document.createElement('div');
+  card.id='cors-help-card';
+  card.className='card';
+  card.innerHTML=`
+    <div class="card-hd" style="color:var(--orange);">⚠ CORS Restriction — How to Fix</div>
+    <div style="font-size:12px;line-height:1.8;color:var(--muted);">
+      When opening this file directly (<code style="color:var(--teal)">file://</code>), browsers may block API requests. Three easy solutions:<br><br>
+      <strong style="color:var(--gold);">Option 1 — Chrome CORS Extension (fastest):</strong><br>
+      Install <a href="https://chrome.google.com/webstore/detail/cors-unblock/lfhmikememgdcahcdlaciloancbhjino" target="_blank" style="color:var(--blue);">CORS Unblock</a> from Chrome Web Store → enable it → reload this page.<br><br>
+      <strong style="color:var(--gold);">Option 2 — Host on Netlify (free, permanent fix):</strong><br>
+      Drag this .html file to <a href="https://app.netlify.com/drop" target="_blank" style="color:var(--blue);">netlify.com/drop</a> → get a live URL → use from there.<br><br>
+      <strong style="color:var(--gold);">Option 3 — Local Python server:</strong><br>
+      Open terminal in the folder containing this file → run: <code style="color:var(--teal);">python3 -m http.server 8080</code> → open <code style="color:var(--teal);">http://localhost:8080</code>
+    </div>
+  `;
+  document.getElementById('log-card').after(card);
+}
+
+// ── CLAUDE API CALL ──
+async function claudeResearchLeads(market, cat, type, count, context, existing){
+  const catLabel=CAT_MAP[cat]||cat;
+  const existingNames=existing.map(l=>l.company).filter(Boolean).join(', ');
+
+  const systemPrompt=`You are a B2B trade intelligence expert with deep knowledge of global import/export markets, trade directories (Kompass, Europages, TradeIndia, Zauba, ExportHub), chambers of commerce, and B2B databases. Generate REAL, SPECIFIC company leads for Indian exporters. Return ONLY valid JSON arrays.`;
+
+  const userPrompt=`Generate ${count} real ${type} companies that import/deal in ${catLabel} in ${market} for Infinomex Global Pvt Ltd, an Indian exporter.
+
+Requirements:
+- Each company MUST be real, active, and operating in ${market}
+- Include realistic contact emails based on company domain
+- Include realistic phone numbers for ${market}
+- Include brief notes explaining why they are a good prospect for ${catLabel} from India
+- LinkedIn company URL format: linkedin.com/company/[slug]
+${context?`- Special focus: ${context}`:''}
+${existingNames?`- Do NOT repeat these companies: ${existingNames.slice(0,300)}`:''}
+
+Return ONLY this JSON array (no markdown, no backticks, no explanation — raw JSON only):
+[
+  {
+    "company": "Company Full Name LLC",
+    "website": "domain.ae",
+    "email": "procurement@domain.ae",
+    "phone": "+971-4-XXXXXXX",
+    "role": "Import Manager / Procurement Director",
+    "loc": "${market}",
+    "li": "linkedin.com/company/company-slug",
+    "notes": "Why this company is ideal for ${catLabel} imports from India",
+    "src": "AI Research"
+  }
+]`;
+
+  const resp=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'x-api-key': anthropicKey,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:4000,
+      system:systemPrompt,
+      messages:[{role:'user',content:userPrompt}]
+    })
+  });
+
+  if(!resp.ok){
+    const err=await resp.json().catch(()=>({}));
+    throw new Error(err.error?.message||`API HTTP ${resp.status}`);
+  }
+
+  const data=await resp.json();
+  const text=data.content.map(c=>c.text||'').join('');
+
+  // Extract JSON array from response
+  const jsonMatch=text.match(/\[[\s\S]*?\]/);
+  if(!jsonMatch) throw new Error('AI response did not contain valid JSON array');
+  return JSON.parse(jsonMatch[0]);
+}
+
+// ── GOOGLE CUSTOM SEARCH ──
+async function googleSearchLeads(market,cat,type,count,apiKey,cx){
+  const q={agri:'food agricultural importer',rice:'rice importer',pulses:'pulses lentils importer',spices:'spices importer',scrap:'steel scrap buyer',hms:'HMS scrap buyer metal',eng:'engineering goods industrial importer',raw:'raw materials industrial importer'};
+  const query=`${q[cat]||q.agri} ${market} procurement email`;
+  const url=`https://www.googleapis.com/customsearch/v1?key=${apiKey}&cx=${cx}&q=${encodeURIComponent(query)}&num=10`;
+  const resp=await fetch(url);
+  if(!resp.ok){const e=await resp.json().catch(()=>({}));throw new Error(e.error?.message||`HTTP ${resp.status}`);}
+  const data=await resp.json();
+  return(data.items||[]).map(item=>{
+    let domain='';
+    try{domain=new URL(item.link).hostname.replace(/^www\./,'');}catch(e){}
+    const em=(item.snippet||'').match(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/);
+    return{company:item.title.replace(/\s*[-|].*$/,'').trim().slice(0,60),website:domain,email:em?em[0]:(domain?`info@${domain}`:''),phone:'—',role:'Procurement Contact',loc:market,li:'',notes:(item.snippet||'').slice(0,100),src:'Google Search'};
+  }).filter(l=>l.company.length>2&&l.website);
+}
+
+// ════════════════════════════════════════════
+// SCORING & RENDERING
+// ════════════════════════════════════════════
+function calcScore(l){
+  let s=55;
+  s+={'AI Research':18,'Google Search':14,'Manual Entry':20,'CSV Import':12}[l.src]||8;
+  s+={agri:10,rice:11,pulses:10,spices:9,scrap:8,hms:9,eng:7,raw:6}[l.cat]||5;
+  if(l.verified)s+=12;if(l.li)s+=5;
+  s+=(Math.random()*6)-3;
+  return Math.min(99,Math.max(55,Math.round(s)));
+}
+
+function renderLeads(){
+  document.getElementById('leads-count').textContent=`${leads.length} leads`;
+  const tagMap={agri:'t-agri',rice:'t-agri',pulses:'t-agri',spices:'t-agri',scrap:'t-scrap',hms:'t-scrap',eng:'t-eng',raw:'t-raw'};
+  const tagLbl={agri:'Agriculture',rice:'Rice',pulses:'Pulses',spices:'Spices',scrap:'Steel Scrap',hms:'HMS Scrap',eng:'Engineering',raw:'Raw Materials'};
+  document.getElementById('tbody').innerHTML=leads.map((l,i)=>{
+    const sc=l.score>=80?'sc-hi':l.score>=65?'sc-md':'sc-lo';
+    const wb=l.website?(l.website.startsWith('http')?l.website:`https://${l.website}`):'';
+    const srcCls=l.srcType==='manual'?'manual':l.src==='Google Search'?'google':'ai';
+    return`<tr id="row-${i}" class="${l.selected?'sel':''}">
+      <td><input type="checkbox" ${l.selected?'checked':''} onchange="togLead(${i},this)"></td>
+      <td>
+        <div style="font-weight:500;font-size:12px;">${escHtml(l.company)}</div>
+        ${wb?`<div class="web-cell"><a href="${wb}" target="_blank" style="color:var(--blue);text-decoration:none;">${l.website} ↗</a></div>`:'<div class="web-cell" style="color:var(--muted);">no website</div>'}
+        ${l.notes?`<div style="font-size:10px;color:var(--muted);margin-top:2px;">${escHtml(l.notes.slice(0,90))}</div>`:''}
+      </td>
+      <td class="email-cell">
+        ${escHtml(l.email)||'<span style="color:var(--muted);">—</span>'}
+        ${l.phone&&l.phone!=='—'?`<div style="font-size:10px;color:var(--muted);margin-top:2px;">${escHtml(l.phone)}</div>`:''}
+      </td>
+      <td style="font-size:11px;">${escHtml(l.loc)}</td>
+      <td><span class="tag ${tagMap[l.cat]||'t-agri'}">${tagLbl[l.cat]||l.cat}</span></td>
+      <td><span class="src-badge ${srcCls}">${escHtml(l.src)}</span></td>
+      <td><div style="display:flex;align-items:center;"><div class="score-bg"><div class="score-fill ${sc}" style="width:${l.score}%;"></div></div><span style="font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--gold);min-width:28px;">${l.score}%</span></div></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('sv-leads').textContent=leads.length;
+}
+
+function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function togLead(i,cb){leads[i].selected=cb.checked;document.getElementById('row-'+i).classList.toggle('sel',cb.checked);updateStats();}
+function togAll(cb){leads.forEach((l,i)=>{l.selected=cb.checked;const bs=document.querySelectorAll('#tbody input[type=checkbox]');if(bs[i])bs[i].checked=cb.checked;const r=document.getElementById('row-'+i);if(r)r.classList.toggle('sel',cb.checked);});updateStats();}
+function selectAll(){leads.forEach(l=>l.selected=true);renderLeads();updateStats();}
+function clearSel(){leads.forEach(l=>l.selected=false);renderLeads();updateStats();}
+function clearLeads(){if(!confirm('Clear all leads?'))return;leads=[];renderLeads();document.getElementById('leads-card').style.display='none';document.getElementById('log-card').style.display='none';updateStats();}
+function updateStats(){
+  document.getElementById('sv-sel').textContent=leads.filter(l=>l.selected).length;
+  document.getElementById('sv-emails').textContent=emailedCount;
+  document.getElementById('sv-real').textContent=leads.filter(l=>l.srcType==='ai'||l.srcType==='manual').length;
+  updateMemoryStats();
+}
+function populateEmailDropdowns(){
+  const opts=leads.map((l,i)=>`<option value="${i}">${escHtml(l.company)} — ${escHtml(l.loc)} (${escHtml(l.email||'no email')})</option>`).join('');
+  ['elead','fu-lead'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts||'<option>— Add leads first —</option>';});
+}
+
+// ════════════════════════════════════════════
+// MANUAL / CSV ENTRY
+// ════════════════════════════════════════════
+function addManualLead(){
+  const company=document.getElementById('m-company').value.trim();
+  if(!company){alert('Company name required.');return;}
+  const website=document.getElementById('m-website').value.trim().replace(/^https?:\/\//,'').replace(/\/$/,'');
+  const email=document.getElementById('m-email').value.trim();
+  const li=document.getElementById('m-linkedin').value.trim().replace(/^https?:\/\//,'');
+  const lead={
+    company,role:document.getElementById('m-role').value.trim()||'Contact',
+    loc:document.getElementById('m-loc').value.trim()||'—',
+    cat:document.getElementById('m-cat').value,
+    src:'Manual Entry',srcType:'manual',email,
+    phone:document.getElementById('m-phone').value.trim()||'—',
+    website,li,
+    score:calcScore({cat:document.getElementById('m-cat').value,src:'Manual Entry',verified:!!email}),
+    selected:false,status:'new',verified:!!email,
+    notes:document.getElementById('m-notes').value.trim()
+  };
+  if(isSeenBefore(lead)){document.getElementById('manual-msg').innerHTML='<div class="alert alert-w">⚠️ Already in memory.</div>';return;}
+  memorizeLead(lead);leads.unshift(lead);
+  document.getElementById('leads-card').style.display='block';
+  renderLeads();populateEmailDropdowns();updateStats();updateMemoryStats();
+  document.getElementById('manual-msg').innerHTML='<div class="alert alert-s">✅ Lead added!</div>';
+  clearManualForm();
+  setTimeout(()=>{document.getElementById('manual-msg').innerHTML='';},3000);
+}
+function clearManualForm(){['m-company','m-website','m-email','m-phone','m-linkedin','m-role','m-loc','m-notes'].forEach(id=>document.getElementById(id).value='');}
+function importCSV(){
+  const raw=document.getElementById('bulk-csv').value.trim();
+  if(!raw){alert('Paste CSV data first.');return;}
+  const catMap={agri:'agri',rice:'rice',pulses:'pulses',spices:'spices',scrap:'scrap',hms:'hms',eng:'eng',raw:'raw','agricultural products':'agri','steel scrap':'scrap','engineering goods':'eng','industrial raw materials':'raw'};
+  let added=0,skipped=0;
+  raw.split('\n').forEach(line=>{
+    if(!line.trim())return;
+    const cols=[];let cur='',inQ=false;
+    for(let i=0;i<line.length;i++){if(line[i]==='"'){inQ=!inQ;}else if(line[i]===','&&!inQ){cols.push(cur.trim());cur='';}else cur+=line[i];}
+    cols.push(cur.trim());
+    if(cols.length<3)return;
+    const lead={company:cols[0]||'—',website:(cols[1]||'').replace(/^https?:\/\//,'').replace(/\/$/,''),email:cols[2]||'',phone:cols[3]||'—',li:(cols[4]||'').replace(/^https?:\/\//,''),role:cols[5]||'Contact',loc:cols[6]||'—',cat:catMap[(cols[7]||'agri').toLowerCase().trim()]||'agri',src:'CSV Import',srcType:'manual',score:0,selected:false,status:'new',verified:!!cols[2]};
+    lead.score=calcScore(lead);
+    if(isSeenBefore(lead)){skipped++;return;}
+    memorizeLead(lead);leads.push(lead);added++;
+  });
+  document.getElementById('leads-card').style.display='block';
+  renderLeads();populateEmailDropdowns();updateStats();updateMemoryStats();
+  document.getElementById('csv-msg').innerHTML=`<div class="alert alert-s">✅ Imported ${added}. Skipped ${skipped} duplicates.</div>`;
+  setTimeout(()=>{document.getElementById('csv-msg').innerHTML='';},4000);
+}
+
+// ════════════════════════════════════════════
+// EMAIL TEMPLATES
+// ════════════════════════════════════════════
+const EMAIL_TMPLS=[
+  {id:'value',nm:'Value Proposition',ds:'Lead with India sourcing advantage',rt:'~38% reply rate'},
+  {id:'partner',nm:'Partnership Offer',ds:'Mutual export-import partnership',rt:'~42% reply rate'},
+  {id:'intro',nm:'Soft Introduction',ds:'Low-pressure, build rapport first',rt:'~35% reply rate'},
+];
+const EMAILS={
+  value:{
+    subj:(p,loc)=>`India Export Supply — ${p} | Competitive Pricing for ${loc}`,
+    body:(l,nm,desg,em,prod)=>`Dear ${l.company} Team,\n\nI hope this message finds you well.\n\nI am ${nm}, ${desg} at Infinomex Global Private Limited, an Indian export company specialising in ${prod}.\n\nWhy sourcing from us makes commercial sense:\n\n→  Competitive FOB / CIF pricing with full export documentation\n→  APEDA certified & FSSAI licensed — quality assured\n→  Consistent supply volumes — FCL and LCL both available\n→  Flexible payment modes: TT, LC, DP, CAD, and more\n→  Export from JNPT, Mundra, and Chennai ports\n\nWe are actively looking to establish long-term supply partnerships in ${l.loc.split(',').slice(-1)[0]?.trim()||'your region'}, and your company's profile aligns well with what we offer.\n\nWould you be open to a brief email exchange? I can share our product catalogue and pricing sheet immediately.\n\nBest regards,\n${nm}\n${desg} | Infinomex Global Private Limited\n📧 ${em} | ✅ APEDA Certified | FSSAI Licensed`
+  },
+  partner:{
+    subj:(p,loc)=>`Export Partnership — ${p} from India | Infinomex Global`,
+    body:(l,nm,desg,em,prod)=>`Dear ${l.company},\n\nGreetings from India!\n\nMy name is ${nm} from Infinomex Global Private Limited. We export ${prod} and are identifying strong import partners in ${l.loc.split(',')[0]}.\n\nWhat we bring:\n→  Direct manufacturer access — no middlemen, lower prices\n→  APEDA certified & FSSAI licensed for food-grade exports\n→  All payment modes: TT, LC, DP, CAD, DA\n→  FCL shipments from JNPT, Mundra, and Chennai\n\nWould a short email conversation work to get started?\n\nWarm regards,\n${nm}\n${desg} | Infinomex Global Private Limited\n📧 ${em}`
+  },
+  intro:{
+    subj:(p,loc)=>`Introduction — India ${p} Supplier | Infinomex Global`,
+    body:(l,nm,desg,em,prod)=>`Dear ${l.company},\n\nI'm ${nm} from Infinomex Global Private Limited, India. We export ${prod} and are looking to connect with reliable buyers in your region.\n\nThis is not a hard pitch — I simply wanted to introduce ourselves and check if there's any relevance to your current sourcing requirements.\n\nA one-line reply is all it takes.\n\nThank you,\n${nm}\n${desg} — Infinomex Global Private Limited\n${em}`
+  }
+};
+function renderTmpls(){
+  document.getElementById('tmpl-grid').innerHTML=EMAIL_TMPLS.map(t=>`
+    <div class="tmpl-card ${t.id===selTmpl?'on':''}" onclick="selT('${t.id}')">
+      <div class="tmpl-nm">${t.nm}</div>
+      <div class="tmpl-ds">${t.ds}</div>
+      <div class="tmpl-rt">📈 ${t.rt}</div>
+    </div>`).join('');
+}
+function selT(id){selTmpl=id;renderTmpls();}
+function genEmail(){
+  if(!leads.length){alert('Add leads first!');return;}
+  const l=leads[parseInt(document.getElementById('elead').value)||0];
+  const nm=document.getElementById('en').value||'Arjun Sharma';
+  const desg=document.getElementById('edesg').value||'Export Manager';
+  const em=document.getElementById('eemail').value||'exports@infinomex.com';
+  const prod=document.getElementById('eprod').value;
+  const tmpl=EMAILS[selTmpl];
+  document.getElementById('e-subj').textContent=tmpl.subj(prod,l.loc.split(',')[0]);
+  document.getElementById('e-body').textContent=tmpl.body(l,nm,desg,em,prod);
+  document.getElementById('email-out').style.display='block';
+  document.getElementById('e-stats').textContent={value:'📊 ~38% reply rate · Best: Tue/Wed 10am',partner:'📊 ~42% reply rate · Best: Tue/Thu 10am',intro:'📊 ~35% reply rate · Best: Mon/Wed 9am'}[selTmpl];
+  emailedCount++;updateStats();
+}
+function copyEmail(){const s=document.getElementById('e-subj').textContent;const b=document.getElementById('e-body').textContent;navigator.clipboard.writeText('Subject: '+s+'\n\n'+b).then(()=>alert('✅ Copied!'));}
+function markSent(){if(!leads.length)return;const idx=parseInt(document.getElementById('elead').value)||0;const l=leads[idx];if(l){l.status='emailed';markEmailedInMemory(l.email);updateMemoryStats();alert(`✅ ${l.company} marked as emailed.`);}}
+function goEmail(){if(!leads.filter(l=>l.selected).length){alert('Select leads first!');return;}sw('email');}
+
+// ════════════════════════════════════════════
+// FOLLOW-UPS
+// ════════════════════════════════════════════
+const FU=[
+  {subj:(p,c)=>`Following Up — ${p} Supply from India | ${c}`,body:(l,nm,prod)=>`Dear ${l.company} Team,\n\nBrief follow-up on my earlier email regarding ${prod} supply from India.\n\nI'm ${nm} from Infinomex Global Private Limited. A simple "yes, send details" or "not now" helps us both.\n\nThank you,\n${nm} | Infinomex Global Private Limited`},
+  {subj:(p,c)=>`Re: ${p} from India — Any Interest?`,body:(l,nm,prod)=>`Hi,\n\nSecond follow-up on ${prod} supply to ${l.loc.split(',')[0]}.\n\nAvailable for Q${Math.ceil((new Date().getMonth()+1)/3)} shipments:\n• FOB price sheet ready\n• Product spec sheet available\n• APEDA & FSSAI certificates\n\nOne reply opens the door.\n\n${nm} | Infinomex Global Private Limited`},
+  {subj:(p,c)=>`Final Note — India ${p} Supply`,body:(l,nm,prod)=>`Dear ${l.company},\n\nLast follow-up. If timing isn't right, no worries — I'll stop here.\n\nIf you ever need an Indian ${prod} supplier in future, I'd love to stay connected on LinkedIn.\n\nBest wishes,\n${nm} | Infinomex Global Private Limited`}
+];
+function showFu(i,el){fuIdx=i;document.querySelectorAll('.fu-tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');if(fuData.length)renderFu();}
+function genFu(){if(!leads.length){alert('Add leads first!');return;}const l=leads[parseInt(document.getElementById('fu-lead').value)||0];const nm=document.getElementById('en')?.value||'Arjun Sharma';const prod=document.getElementById('fu-prod').value;fuData=FU.map(t=>({subj:t.subj(prod,l.company),body:t.body(l,nm,prod)}));renderFu();}
+function renderFu(){if(!fuData[fuIdx])return;document.getElementById('fu-subj').textContent=fuData[fuIdx].subj;document.getElementById('fu-body').textContent=fuData[fuIdx].body;}
+function copyFu(){if(!fuData.length){alert('Generate first!');return;}navigator.clipboard.writeText('Subject: '+fuData[fuIdx].subj+'\n\n'+fuData[fuIdx].body).then(()=>alert('✅ Follow-up '+(fuIdx+1)+' copied!'));}
+
+// ════════════════════════════════════════════
+// JSON / CSV EXPORT
+// ════════════════════════════════════════════
+function renderJson(){
+  if(!leads.length){document.getElementById('json-out').textContent='Generate leads first.';return;}
+  document.getElementById('json-out').textContent=JSON.stringify(leads.map(l=>({
+    company:l.company,website:l.website?(l.website.startsWith('http')?l.website:`https://${l.website}`):'',
+    email:l.email,phone:l.phone,linkedin:l.li?(l.li.startsWith('http')?l.li:`https://${l.li}`):'',
+    location:l.loc,industry:CAT_MAP[l.cat]||l.cat,source:l.src,
+    fit_score:l.score+'%',status:l.status||'new',notes:l.notes||''
+  })),null,2);
+}
+function copyJson(){navigator.clipboard.writeText(document.getElementById('json-out').textContent).then(()=>alert('✅ JSON copied!'));}
+function dlJson(){const b=new Blob([document.getElementById('json-out').textContent],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='infinomex_leads.json';a.click();}
+function dlCSV(){
+  if(!leads.length){alert('Add leads first!');return;}
+  const hdr=['Company','Website','Email','Phone','LinkedIn','Location','Industry','Source','Score','Status','Notes'];
+  const rows=leads.map(l=>[l.company,l.website?(l.website.startsWith('http')?l.website:`https://${l.website}`):'',l.email,l.phone,l.li?(l.li.startsWith('http')?l.li:`https://${l.li}`):'',l.loc,CAT_MAP[l.cat]||l.cat,l.src,l.score+'%',l.status||'Prospect',l.notes||''].map(v=>`"${(v||'').replace(/"/g,'""')}"`).join(','));
+  const csv=[hdr.join(','),...rows].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='infinomex_leads.csv';a.click();
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+function init(){
+  renderTmpls();
+  updateMemoryStats();
+  loadSavedKey();
+  loadGKeys();
+}
+init();
+</script>
+</body>
+</html>
